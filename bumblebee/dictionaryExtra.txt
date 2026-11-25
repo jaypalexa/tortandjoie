@@ -17,6 +17,7 @@ icefall
 lamina
 laminal
 lipo
+loopily
 mancala
 nonart
 nonpaid

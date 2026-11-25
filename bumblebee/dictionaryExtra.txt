@@ -6,6 +6,7 @@ blabby
 cayman
 cochair
 corrida
+dino
 droid
 enby
 farro
@@ -33,4 +34,5 @@ runout
 taillamp
 tallit
 tommyrot
+udon
 yoohoo

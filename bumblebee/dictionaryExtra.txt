@@ -3,6 +3,7 @@ adobo
 arancini
 arhat
 blabby
+bonobo
 cayman
 cochair
 corrida
@@ -28,6 +29,7 @@ mancala
 nonart
 nonpaid
 nonrandom
+noob
 nunchuck
 nunchuk
 ollie

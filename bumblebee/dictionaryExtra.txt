@@ -26,6 +26,7 @@ laminal
 lipo
 loopily
 mancala
+mononym
 nonart
 nonpaid
 nonrandom

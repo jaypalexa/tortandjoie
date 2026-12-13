@@ -23,6 +23,7 @@ hoar
 icefall
 lamina
 laminal
+libelee
 lipo
 loopily
 mancala

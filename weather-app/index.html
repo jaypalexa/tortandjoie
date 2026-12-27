@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Weather Forecast</title>
+        <link rel="icon" type="image/x-icon" href="app.ico" />
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            h1 {
+                text-align: center;
+                color: white;
+                margin-bottom: 30px;
+                font-size: 2.5rem;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 25px;
+                padding: 0 10px;
+            }
+
+            .card {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 15px;
+                padding: 20px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+                backdrop-filter: blur(10px);
+                transition: transform 0.3s ease;
+            }
+
+            .card:hover {
+                transform: translateY(-5px);
+            }
+
+            .card h2 {
+                color: #333;
+                margin-bottom: 10px;
+                font-size: 1.5rem;
+                text-align: center;
+            }
+
+            .current-section {
+                text-align: center;
+                margin-bottom: 20px;
+                padding-bottom: 20px;
+                border-bottom: 1px solid #eee;
+            }
+
+            .current-temp {
+                font-size: 3rem;
+                font-weight: bold;
+                color: #2c3e50;
+                margin: 10px 0;
+            }
+
+            .weather-icon {
+                font-size: 3rem;
+                margin: 10px 0;
+            }
+
+            .temp-range {
+                font-size: 1.2rem;
+                color: #666;
+                margin-top: 10px;
+            }
+
+            .forecast-section {
+                margin-top: 20px;
+            }
+
+            .forecast-section h3 {
+                color: #555;
+                margin-bottom: 15px;
+                font-size: 1.2rem;
+                text-align: center;
+            }
+
+            .forecast-grid {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 8px;
+            }
+
+            .forecast-day {
+                background: #f8f9fa;
+                border-radius: 8px;
+                padding: 10px 5px;
+                text-align: center;
+            }
+
+            .forecast-day .day-name {
+                font-size: 0.85rem;
+                color: #666;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+
+            .forecast-day .icon {
+                font-size: 1.5rem;
+                margin: 5px 0;
+            }
+
+            .forecast-day .temps {
+                font-size: 0.9rem;
+                color: #333;
+            }
+
+            .forecast-day .high {
+                font-weight: bold;
+                color: #e74c3c;
+            }
+
+            .forecast-day .low {
+                color: #3498db;
+            }
+
+            .loading {
+                text-align: center;
+                color: white;
+                font-size: 1.2rem;
+                padding: 50px;
+            }
+
+            .error {
+                text-align: center;
+                color: white;
+                font-size: 1.2rem;
+                padding: 50px;
+            }
+
+            .api-key-notice {
+                text-align: center;
+                color: white;
+                font-size: 0.9rem;
+                margin-top: 20px;
+                opacity: 0.9;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>5-Day Weather Forecast</h1>
+            <div id="loading" class="loading">Loading weather data...</div>
+            <div id="error" class="error" style="display: none"></div>
+            <div id="weather-grid" class="grid"></div>
+            <div class="api-key-notice">
+                <p>Powered by OpenWeatherMap API v2.5.</p>
+            </div>
+        </div>
+
+        <script>
+            // ============================================
+            // CONFIGURATION
+            // ============================================
+            const API_KEY = "5c1e75de7ea34687e4850172f5b4ee77"; // OpenWeatherMap API key
+            const UNITS = "imperial"; // Fahrenheit
+
+            const LOCATIONS = [
+                "London,UK",
+                "Atlanta,GA,US",
+                "Fort Walton Beach,FL,US",
+                "Key West,FL,US",
+                "Portland,OR,US",
+                "Seattle,WA,US",
+            ];
+
+            // ============================================
+            // WEATHER ICON MAPPING
+            // ============================================
+            const WEATHER_ICONS = {
+                "01d": "☀️", // clear sky day
+                "01n": "🌙", // clear sky night
+                "02d": "⛅", // few clouds day
+                "02n": "☁️", // few clouds night
+                "03d": "☁️", // scattered clouds
+                "03n": "☁️",
+                "04d": "☁️", // broken clouds
+                "04n": "☁️",
+                "09d": "🌧️", // shower rain
+                "09n": "🌧️",
+                "10d": "🌦️", // rain day
+                "10n": "🌧️", // rain night
+                "11d": "⛈️", // thunderstorm
+                "11n": "⛈️",
+                "13d": "❄️", // snow
+                "13n": "❄️",
+                "50d": "🌫️", // mist
+                "50n": "🌫️",
+            };
+
+            const CONDITION_ICONS = {
+                clear: "☀️",
+                clouds: "☁️",
+                rain: "🌧️",
+                drizzle: "🌧️",
+                thunderstorm: "⛈️",
+                snow: "❄️",
+                mist: "🌫️",
+                smoke: "🌫️",
+                haze: "🌫️",
+                dust: "🌫️",
+                fog: "🌫️",
+                sand: "🌫️",
+                ash: "🌫️",
+                squall: "💨",
+                tornado: "🌪️",
+            };
+
+            function getWeatherIcon(iconCode, weatherMain) {
+                if (WEATHER_ICONS[iconCode]) {
+                    return WEATHER_ICONS[iconCode];
+                }
+                const main = weatherMain.toLowerCase();
+                return CONDITION_ICONS[main] || "☁️";
+            }
+
+            // ============================================
+            // FETCH WEATHER DATA FROM OPENWEATHERMAP API v2.5
+            // ============================================
+            async function fetchWeatherData(location) {
+                try {
+                    const [currentRes, forecastRes] = await Promise.all([
+                        fetch(
+                            `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${API_KEY}&units=${UNITS}`,
+                        ),
+                        fetch(
+                            `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(location)}&appid=${API_KEY}&units=${UNITS}`,
+                        ),
+                    ]);
+
+                    if (!currentRes.ok || !forecastRes.ok) {
+                        throw new Error(
+                            `Weather data not found for ${location}`,
+                        );
+                    }
+
+                    const current = await currentRes.json();
+                    const forecast = await forecastRes.json();
+
+                    return { current, forecast };
+                } catch (error) {
+                    console.error(
+                        `Error fetching weather for ${location}:`,
+                        error,
+                    );
+                    throw error;
+                }
+            }
+
+            // ============================================
+            // CARD CREATION (API v2.5)
+            // ============================================
+            function createWeatherCard(location, data) {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const cityName = location;
+                const currentTemp = Math.round(data.current.main.temp);
+                const currentHigh = Math.round(data.current.main.temp_max);
+                const currentLow = Math.round(data.current.main.temp_min);
+                const currentIcon = getWeatherIcon(
+                    data.current.weather[0].icon,
+                    data.current.weather[0].main,
+                );
+                const currentDesc = data.current.weather[0].description;
+
+                // Process 5-day forecast - group entries by day
+                const dailyForecasts = {};
+                data.forecast.list.forEach((item) => {
+                    const date = new Date(item.dt * 1000);
+                    const dateStr = date.toDateString();
+
+                    if (!dailyForecasts[dateStr]) {
+                        dailyForecasts[dateStr] = {
+                            date: date,
+                            temps: [],
+                            iconCounts: {},
+                        };
+                    }
+                    dailyForecasts[dateStr].temps.push(
+                        item.main.temp_max,
+                        item.main.temp_min,
+                    );
+                    const icon = getWeatherIcon(
+                        item.weather[0].icon,
+                        item.weather[0].main,
+                    );
+                    dailyForecasts[dateStr].iconCounts[icon] =
+                        (dailyForecasts[dateStr].iconCounts[icon] || 0) + 1;
+                });
+
+                // Convert to array, skip today, take first 5 days
+                const today = new Date().toDateString();
+                const forecastDays = Object.keys(dailyForecasts)
+                    .filter((d) => d !== today)
+                    .slice(0, 5)
+                    .map((dateStr) => {
+                        const group = dailyForecasts[dateStr];
+                        const temps = group.temps;
+                        const high = Math.round(Math.max(...temps));
+                        const low = Math.round(Math.min(...temps));
+                        let bestIcon = "☁️";
+                        let bestCount = 0;
+                        for (const icon of Object.keys(group.iconCounts)) {
+                            if (group.iconCounts[icon] > bestCount) {
+                                bestCount = group.iconCounts[icon];
+                                bestIcon = icon;
+                            }
+                        }
+                        return {
+                            date: group.date,
+                            high: high,
+                            low: low,
+                            icon: bestIcon,
+                        };
+                    });
+
+                // Build forecast HTML
+                const forecastHTML = forecastDays
+                    .map((day) => {
+                        const dayName = day.date.toLocaleDateString("en-US", {
+                            weekday: "short",
+                        });
+                        return `
+                            <div class="forecast-day">
+                                <div class="day-name">${dayName}</div>
+                                <div class="icon">${day.icon}</div>
+                                <div class="temps">
+                                    <span class="high">${day.high}°</span>
+                                    <span class="low">/${day.low}°</span>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join("");
+
+                card.innerHTML = `
+                    <h2>${cityName}</h2>
+                    <div class="current-section">
+                        <div class="weather-icon">${currentIcon}</div>
+                        <div class="current-temp">${currentTemp}°F</div>
+                        <div style="color: #666; font-size: 0.9rem; text-transform: capitalize;">${currentDesc}</div>
+                        <div class="temp-range">
+                            High: <span class="high">${currentHigh}°F</span> &nbsp;|&nbsp; Low: <span class="low">${currentLow}°F</span>
+                        </div>
+                    </div>
+                    <div class="forecast-section">
+                        <h3>5-Day Forecast</h3>
+                        <div class="forecast-grid">
+                            ${forecastHTML}
+                        </div>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            // ============================================
+            // INITIALIZATION
+            // ============================================
+            async function init() {
+                const loadingEl = document.getElementById("loading");
+                const errorEl = document.getElementById("error");
+                const gridEl = document.getElementById("weather-grid");
+
+                try {
+                    const results = await Promise.allSettled(
+                        LOCATIONS.map((loc) => fetchWeatherData(loc)),
+                    );
+
+                    gridEl.innerHTML = "";
+
+                    results.forEach((result, index) => {
+                        if (result.status === "fulfilled") {
+                            const data = result.value;
+                            const card = createWeatherCard(
+                                LOCATIONS[index],
+                                data,
+                            );
+                            gridEl.appendChild(card);
+                        } else {
+                            console.error(
+                                `Failed to load ${LOCATIONS[index]}:`,
+                                result.reason,
+                            );
+                            const errorCard = document.createElement("div");
+                            errorCard.className = "card";
+                            errorCard.innerHTML = `
+                                <h2>${LOCATIONS[index]}</h2>
+                                <div style="text-align: center; padding: 40px 20px; color: #e74c3c;">
+                                    Unable to load weather data
+                                </div>
+                            `;
+                            gridEl.appendChild(errorCard);
+                        }
+                    });
+
+                    loadingEl.style.display = "none";
+                } catch (error) {
+                    loadingEl.style.display = "none";
+                    errorEl.style.display = "block";
+                    errorEl.textContent =
+                        "Failed to load weather data. Please check your API key and internet connection.";
+                    console.error(error);
+                }
+            }
+
+            // Start the app
+            init();
+            
+        </script>
+    </body>
+</html>

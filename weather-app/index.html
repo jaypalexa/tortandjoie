@@ -208,30 +208,8 @@
                 "50n": "🌫️",
             };
 
-            const CONDITION_ICONS = {
-                clear: "☀️",
-                clouds: "☁️",
-                rain: "🌧️",
-                drizzle: "🌧️",
-                thunderstorm: "⛈️",
-                snow: "❄️",
-                mist: "🌫️",
-                smoke: "🌫️",
-                haze: "🌫️",
-                dust: "🌫️",
-                fog: "🌫️",
-                sand: "🌫️",
-                ash: "🌫️",
-                squall: "💨",
-                tornado: "🌪️",
-            };
-
-            function getWeatherIcon(iconCode, weatherMain) {
-                if (WEATHER_ICONS[iconCode]) {
-                    return WEATHER_ICONS[iconCode];
-                }
-                const main = weatherMain.toLowerCase();
-                return CONDITION_ICONS[main] || "☁️";
+            function getWeatherIcon(iconCode) {
+                return WEATHER_ICONS[iconCode] || "☁️";
             }
 
             // ============================================
@@ -275,10 +253,7 @@
                 const currentTemp = Math.round(data.current.main.temp);
                 const currentHigh = Math.round(data.current.main.temp_max);
                 const currentLow = Math.round(data.current.main.temp_min);
-                const currentIcon = getWeatherIcon(
-                    data.current.weather[0].icon,
-                    data.current.weather[0].main,
-                );
+                const currentIcon = getWeatherIcon(data.current.weather[0].icon);
                 const currentDesc = data.current.weather[0].description;
 
                 // Process 5-day forecast - group entries by day
@@ -298,12 +273,9 @@
                         item.main.temp_max,
                         item.main.temp_min,
                     );
-                    const icon = getWeatherIcon(
-                        item.weather[0].icon,
-                        item.weather[0].main,
-                    );
-                    dailyForecasts[dateStr].iconCounts[icon] =
-                        (dailyForecasts[dateStr].iconCounts[icon] || 0) + 1;
+                    const iconCode = item.weather[0].icon;
+                    dailyForecasts[dateStr].iconCounts[iconCode] =
+                        (dailyForecasts[dateStr].iconCounts[iconCode] || 0) + 1;
                 });
 
                 // Convert to array, skip today, take first 5 days
@@ -316,14 +288,17 @@
                         const temps = group.temps;
                         const high = Math.round(Math.max(...temps));
                         const low = Math.round(Math.min(...temps));
-                        let bestIcon = "☁️";
+                        let bestCode = "03d"; // default to scattered clouds
                         let bestCount = 0;
-                        for (const icon of Object.keys(group.iconCounts)) {
-                            if (group.iconCounts[icon] > bestCount) {
-                                bestCount = group.iconCounts[icon];
-                                bestIcon = icon;
-                            }
+                        for (const code of Object.keys(group.iconCounts)) {
+                            const count = group.iconCounts[code];
+                            if (count > bestCount) {
+                                bestCount = count;
+                                bestCode = code;
+                            } 
                         }
+                        const daytimeCode = bestCode.replace(/n$/, "d"); // convert night code to day code for icon selection
+                        const bestIcon = WEATHER_ICONS[daytimeCode] || "☁️";
                         return {
                             date: group.date,
                             high: high,

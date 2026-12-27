@@ -111,6 +111,12 @@
                 font-weight: 600;
             }
 
+            .forecast-day .day-date {
+                font-size: 0.75rem;
+                color: #999;
+                margin-bottom: 5px;
+            }
+
             .forecast-day .icon {
                 font-size: 1.5rem;
                 margin: 5px 0;
@@ -172,12 +178,12 @@
             const UNITS = "imperial"; // Fahrenheit
 
             const LOCATIONS = [
-                "London,UK",
-                "Atlanta,GA,US",
-                "Fort Walton Beach,FL,US",
-                "Key West,FL,US",
-                "Portland,OR,US",
-                "Seattle,WA,US",
+                "London, UK",
+                "Atlanta, GA, US",
+                "Fort Walton Beach, FL, US",
+                "Key West, FL, US",
+                "Portland, OR, US",
+                "Seattle, WA, US",
             ];
 
             // ============================================
@@ -309,9 +315,14 @@
                         const dayName = day.date.toLocaleDateString("en-US", {
                             weekday: "short",
                         });
+                        const dayDate = day.date.toLocaleDateString("en-US", {
+                            month: "2-digit",
+                            day: "2-digit",
+                        });
                         return `
                             <div class="forecast-day">
                                 <div class="day-name">${dayName}</div>
+                                <div class="day-date">${dayDate}</div>
                                 <div class="icon">${day.icon}</div>
                                 <div class="temps">
                                     <span class="high">${day.high}°</span>

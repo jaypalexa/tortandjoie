@@ -130,6 +130,8 @@
             .forecast-day .high {
                 font-weight: bold;
                 color: #e74c3c;
+                display: block;
+                margin-bottom: 4px;
             }
 
             .forecast-day .low {
@@ -165,9 +167,11 @@
             <div id="loading" class="loading">Loading weather data...</div>
             <div id="error" class="error" style="display: none"></div>
             <div id="weather-grid" class="grid"></div>
+            <!--
             <div class="api-key-notice">
                 <p>Powered by OpenWeatherMap API v2.5.</p>
             </div>
+            -->
         </div>
 
         <script>
@@ -184,6 +188,7 @@
                 "Key West, FL, US",
                 "Portland, OR, US",
                 "Seattle, WA, US",
+                "Melbourne, VIC, AU",
             ];
 
             // ============================================
@@ -325,8 +330,8 @@
                                 <div class="day-date">${dayDate}</div>
                                 <div class="icon">${day.icon}</div>
                                 <div class="temps">
-                                    <span class="high">${day.high}°</span>
-                                    <span class="low">${day.low}°</span>
+                                    <div class="high">${day.high}°</div>
+                                    <div class="low">${day.low}°</div>
                                 </div>
                             </div>
                         `;

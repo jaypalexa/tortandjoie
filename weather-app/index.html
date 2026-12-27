@@ -14,7 +14,7 @@
 
             body {
                 font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                background: linear-gradient(135deg, #184299 0%, #00f2fe 100%);
                 min-height: 100vh;
                 padding: 20px;
             }
@@ -259,10 +259,7 @@
 
                     return { current, forecast };
                 } catch (error) {
-                    console.error(
-                        `Error fetching weather for ${location}:`,
-                        error,
-                    );
+                    console.error(`Error fetching weather for ${location}:`, error,);
                     throw error;
                 }
             }
